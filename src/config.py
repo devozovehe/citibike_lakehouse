@@ -7,13 +7,12 @@ constants. Import from here instead of hardcoding paths in each script.
 from pathlib import Path
 
 # ---- Project root ----
-PROJECT_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 # ---- Data directories ----
 DATA_DIR = PROJECT_ROOT / "data"
-RAW_DIR = DATA_DIR / "raw"
-RAW_ZIP_DIR = RAW_DIR / "zips"
-RAW_CSV_DIR = RAW_DIR / "csv"
+RAW_ZIP_DIR = DATA_DIR / "zips"
+RAW_CSV_DIR = DATA_DIR / "csvs"
 
 # Create directories if they don't exist yet
 for d in [RAW_ZIP_DIR, RAW_CSV_DIR]:
@@ -28,3 +27,5 @@ MAX_EXPECTED_ROWS = 5_000_000
 MAX_TRIP_DURATION_SECONDS = 24 * 60 * 60
 NULL_PCT_ERROR_THRESHOLD = 0.01
 DUPLICATE_PCT_ERROR_THRESHOLD = 0.01
+
+config = {DATA_DIR, RAW_CSV_DIR, RAW_ZIP_DIR, BUCKET_BASE_URL}
