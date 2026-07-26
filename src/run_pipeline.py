@@ -74,18 +74,17 @@ def process_new_files(summary: PipelineSummary) -> None:
         )
         summary.succeeded.append(file.name)
         print("\n")
+    return summary
 
 
 def run():
-    pass
+    download_new_files()
+    summary = PipelineSummary()
+    return process_new_files(summary)
 
 
 if __name__ == "__main__":
     import sys
 
-    # download_new_files()
-    summary = PipelineSummary()
-    process_new_files(summary)
-    # summary = run()
-    # # Exit non-zero if anything failed, so Airflow/cron can detect it
-    # sys.exit(1 if summary.failed else 0)
+    summary = run()
+    sys.exit(1 if summary.failed else 0)
