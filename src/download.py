@@ -5,17 +5,11 @@ from pathlib import Path
 
 import requests
 
+from config import CHUNK_SIZE, RAW_CSV_DIR, RAW_ZIP_DIR
 from utils import extract_filename_from_url
 
-# import hashlib
-
-BASE_PATH = Path(__file__).parent.parent
-ZIP_DOWNLOAD_PATH = "data/zip"
-CSV_DOWNLOAD_PATH = "data/csv"
-CHUNK_SIZE = 1024 * 1024
-
-os.makedirs(ZIP_DOWNLOAD_PATH, exist_ok=True)
-os.makedirs(CSV_DOWNLOAD_PATH, exist_ok=True)
+os.makedirs(RAW_ZIP_DIR, exist_ok=True)
+os.makedirs(RAW_CSV_DIR, exist_ok=True)
 
 
 def download_file(url):
@@ -34,9 +28,9 @@ def download_file(url):
 
     filename = extract_filename_from_url(url)
 
-    filepath = os.path.join(BASE_PATH, ZIP_DOWNLOAD_PATH, f"{filename}.zip")
+    filepath = os.path.join(RAW_ZIP_DIR, f"{filename}.zip")
 
-    print(f"Downloading file from {url} to {ZIP_DOWNLOAD_PATH}... \n")
+    print(f"Downloading file from {url} to {RAW_ZIP_DIR}... \n")
 
     with requests.get(url, stream=True, timeout=120) as response:
         response.raise_for_status()
@@ -47,7 +41,7 @@ def download_file(url):
     return filepath
 
 
-def extract_zip(zip_folder) -> list:
+def extract_zip(filepath) -> list:
     """
     Extracts a ZIP file to the specified directory.
 
@@ -55,46 +49,46 @@ def extract_zip(zip_folder) -> list:
         zip_path (str): The path to the ZIP file.
         extract_to (str): The directory where the contents should be extracted.
     """
-    print(f"Extracting ZIP files from {zip_folder} to {CSV_DOWNLOAD_PATH}... \n")
+    print(f"Extracting ZIP file {filepath} to {RAW_CSV_DIR}... \n")
     extracted = []
 
-    folder = Path(zip_folder)
-    if not folder.is_dir():
-        raise ValueError(f"{zip_folder} is not a valid directory.")
+    file = Path(filepath)
 
-    for file in folder.iterdir():
-        if file.suffix.lower() == ".zip":
-            zip_path = file
+    if not file.name.endswith(".zip"):
+        raise ValueError(f"{RAW_ZIP_DIR} is not a valid zip file.")
 
-            print(f"Extracting {zip_path.name}... \n")
-            with zipfile.ZipFile(zip_path, "r") as zf:
-                bad_file = zf.testzip()
-                if bad_file:
-                    raise ValueError(f"Corrupt file in zip: {bad_file}")
+    with zipfile.ZipFile(file, "r") as zf:
+        bad_file = zf.testzip()
+        if bad_file:
+            raise ValueError(f"Corrupt file in zip: {bad_file}")
 
-                for member in zf.namelist():
-                    # Skip macOS metadata junk and directory entries
-                    if member.startswith("__MACOSX") or member.endswith("/"):
-                        continue
-                    if not member.lower().endswith(".csv"):
-                        continue
+        for member in zf.namelist():
+            # Skip macOS metadata junk and directory entries
+            if member.startswith("__MACOSX") or member.endswith("/"):
+                continue
+            if not member.lower().endswith(".csv"):
+                continue
 
-                    target_name = f"{os.path.basename(member)}"
-                    target_path = f"{CSV_DOWNLOAD_PATH}/{target_name}"
+            target_name = f"{os.path.basename(member)}"
+            target_path = f"{RAW_CSV_DIR}/{target_name}"
 
-                    with zf.open(member) as source, open(target_path, "wb") as dest:
-                        dest.write(source.read())
+            with zf.open(member) as source, open(target_path, "wb") as dest:
+                dest.write(source.read())
 
-                    print(f"Extracted {target_name} to {CSV_DOWNLOAD_PATH}.")
-                    extracted.append(target_path)
+            print(f"Extracted {target_name} to {RAW_CSV_DIR}.")
+            extracted.append(target_path)
 
-            if not extracted:
-                raise ValueError(f"No CSV files found in zip {zip_path.name}")
+    if not extracted:
+        raise ValueError(f"No CSV files found in zip {file.name}")
 
-            return extracted
+    return extracted
+
+
+def download_extract(url):
+    filename = download_file(url)
+    extract_zip(filename)
 
 
 if __name__ == "__main__":
     test_url = "https://s3.amazonaws.com/tripdata/JC-202606-citibike-tripdata.csv.zip"
-    download_file(test_url)
-    extract_zip(os.path.join(BASE_PATH, ZIP_DOWNLOAD_PATH))
+    download_extract(test_url)

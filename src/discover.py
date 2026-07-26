@@ -3,10 +3,10 @@ import os
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
+from config import RAW_ZIP_DIR
 from utils import extract_filename_from_url
 
 BUCKET_URL = "https://s3.amazonaws.com/tripdata/index.html"
-ZIP_DOWNLOAD_PATH = "data/zip"
 
 
 def list_bucket_files():
@@ -35,7 +35,7 @@ def list_bucket_files():
 def filter_existing_files(links):
     print("Filtering existing files... \n")
     existing_files = []
-    for file in os.listdir(ZIP_DOWNLOAD_PATH):
+    for file in os.listdir(RAW_ZIP_DIR):
         if file.endswith(".zip"):
             existing_files.append(file.replace(".zip", ""))
 
