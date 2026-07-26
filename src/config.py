@@ -22,6 +22,7 @@ for d in [RAW_ZIP_DIR, RAW_CSV_DIR]:
 BUCKET_BASE_URL = "https://s3.amazonaws.com/tripdata/"
 
 # ---- Validation thresholds ----
+CHUNK_SIZE = 1024 * 1024
 MIN_EXPECTED_ROWS = 50_000
 MAX_EXPECTED_ROWS = 5_000_000
 MAX_TRIP_DURATION_SECONDS = 24 * 60 * 60
