@@ -48,6 +48,10 @@ def filter_existing_files(links):
     return filtered_links
 
 
+def fetch_new_files():
+    return filter_existing_files(list_bucket_files())
+
+
 if __name__ == "__main__":
     # list_bucket_files()
-    filter_existing_files(list_bucket_files())
+    print(filter_existing_files(list_bucket_files()))
