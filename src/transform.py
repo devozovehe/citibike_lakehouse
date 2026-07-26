@@ -14,6 +14,7 @@ COLUMN_NAMES = [
     "end_lat",
     "end_lng",
     "member_casual",
+    "trip_duration_seconds",
 ]
 
 REQUIRED_COLUMNS = [
